@@ -6,11 +6,19 @@ import danogl.util.Vector2;
 
 import java.awt.*;
 import java.util.List;
+import java.util.Random;
 
 public class Terrain {
     private static final Color BASE_GROUND_COLOR = new Color(212, 123,74);
     public static final int TERRAIN_DEPTH= 20;
     private static float groundHeightAt0;
+
+    //private final Random random;
+    private static final float TERRAIN_AMPLITUDE = 80f;
+    private static final float TERRAIN_FREQUENCY = 0.005f;
+
+
+
 
     Vector2 windowDimensions;
     int seed;
@@ -19,8 +27,14 @@ public class Terrain {
         this.windowDimensions = windowDimensions;
         this.seed = seed;
         this.groundHeightAt0= windowDimensions.y()*2/3;
+        //this.random = new Random(seed);
+
     }
-    public float groundHeightAt(float x) {return groundHeightAt0;}
+    public float groundHeightAt(float x) {
+        return groundHeightAt0 +
+                TERRAIN_AMPLITUDE *
+                        (float)Math.sin((x + seed) * TERRAIN_FREQUENCY);
+    }
 
 
     public List<Block> createInRange(int minX, int maxX)
@@ -34,7 +48,7 @@ public class Terrain {
         for (int x = firstBlockX; x <= lastBlockX; x += Block.SIZE) {
             //
             float currentGroundHeight = groundHeightAt(x);
-            int topBlockY = (int) Math.floor(groundHeightAt(60) / Block.SIZE) * Block.SIZE;
+            int topBlockY = (int) Math.floor(groundHeightAt(x) / Block.SIZE) * Block.SIZE;
 
             //
             for (int i = 0; i < TERRAIN_DEPTH; i++) {

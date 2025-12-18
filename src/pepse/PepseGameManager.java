@@ -16,7 +16,10 @@ import pepse.world.avatar.Avatar;
 import pepse.world.daynight.Night;
 import pepse.world.daynight.Sun;
 import pepse.world.daynight.SunHalo;
+import pepse.world.trees.Flora;
+import pepse.world.trees.Tree;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -63,13 +66,47 @@ public class PepseGameManager extends GameManager {
                 energy -> {energyTextRenderable.setString("Energy: " + energy + "%");};
 
         //Avatar
-        Vector2 placement= new Vector2(windowController.getWindowDimensions().x()/2,
-                Terrain.getGroundHeightAt0()-Avatar.DIMENSIONS.y());
-        GameObject avatar= new Avatar(placement, inputListener,imageReader, updateEnergyUi);
+        float x = windowController.getWindowDimensions().x() / 2; //half screen width.
+        float groundY = terrain.groundHeightAt(x); //the ground height at point x
+
+        Vector2 placement = new Vector2(x, groundY - Avatar.DIMENSIONS.y()
+        );
+
+        Avatar avatar = new Avatar(
+                placement,
+                inputListener,
+                imageReader,
+                updateEnergyUi
+        );
+
         gameObjects().addGameObject(avatar, Layer.DEFAULT);
 
+        //trees
 
-        
+        Flora flora = new Flora(terrain::groundHeightAt);
+
+        ArrayList<Tree> trees= flora.createInRange(0, (int)windowController.getWindowDimensions().x());
+
+        for(Tree tree : trees){
+            for(Block block : tree.trunk) {
+                gameObjects().addGameObject(block, Layer.STATIC_OBJECTS);
+            }
+
+            for(Block block : tree.leafs){
+            gameObjects().addGameObject(block, Layer.BACKGROUND);
+            }
+        }
+
+//        //tree test
+//        Tree tree = new Tree(placement);
+//        for(Block block : tree.trunk){
+//            gameObjects().addGameObject(block, Layer.STATIC_OBJECTS);
+//        }
+//
+//        for(Block block : tree.leafs){
+//            gameObjects().addGameObject(block, Layer.BACKGROUND);
+//        }
+
 
     }
 
