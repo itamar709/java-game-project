@@ -33,16 +33,14 @@ public class Jump implements State{
         //avatar.transform().setVelocityY(VELOCITY_Y);
 
         if (avatar.isLeftPressed() || avatar.isRightPressed()) {
-            avatar.setState(avatar.getRunState());
+            avatar.setState(avatar.getAirWalkState());
         }
 
-        if (avatar.isJumpPressed()) {
-            avatar.removeEnergy(1);
-            System.out.println(avatar.energy);
-
+        if (avatar.isJumpPressedOnce() && avatar.getEnergy()>=50) {
+            avatar.setState(avatar.getDoubleJumpState());
         }
 
-        else{
+        else if(avatar.getVelocity().y()==0){
             avatar.setState(avatar.getIdleState());
         }
 

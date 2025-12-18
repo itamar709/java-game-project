@@ -28,12 +28,12 @@ public class Run implements State{
 
         float xVel = 0;
 
-        if (avatar.isLeftPressed()) {
+        if (avatar.isLeftPressed() && avatar.getEnergy()>=2) {
             xVel -= Avatar.VELOCITY_X;
             avatar.renderer().setIsFlippedHorizontally(true);
             avatar.removeEnergy(2);
         }
-        if (avatar.isRightPressed()) {
+        if (avatar.isRightPressed() && avatar.getEnergy()>=2) {
             xVel += Avatar.VELOCITY_X;
             avatar.renderer().setIsFlippedHorizontally(false);
             avatar.removeEnergy(2);
@@ -41,7 +41,7 @@ public class Run implements State{
 
         avatar.transform().setVelocityX(xVel);
 
-        if (avatar.isJumpPressed()) {
+        if (avatar.isJumpPressedOnce() && avatar.getEnergy()>=20) {
             avatar.setState(avatar.getJumpState());
             return;
         }

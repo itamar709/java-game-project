@@ -30,9 +30,14 @@ public class Avatar extends GameObject {
     private State idleState;
     private State runState;
     private State jumpState;
+    private State doubleJumpState;
+    private State airWalkState;
+    private State doubleAirWalkState;
 
     private Consumer<Float> updateEnergyUi;
-    public Float energy=100f;
+    private Float energy=100f;
+    private boolean wasJumpPressed = false;
+
 
 
     public Avatar(Vector2 topLeftCorner, UserInputListener inputListener, ImageReader imageReader,
@@ -51,6 +56,9 @@ public class Avatar extends GameObject {
         idleState = new Idle(this, this.animation.get("idle"));
         runState  = new Run(this, this.animation.get("run"));
         jumpState = new Jump(this, this.animation.get("jump"));
+        doubleJumpState = new DoubleJump(this, this.animation.get("jump") );
+        airWalkState = new AirWalk(this, this.animation.get("run"));
+        doubleAirWalkState = new DoubleAirWalk(this, this.animation.get("run"));
 
         setState(idleState);
 
@@ -67,9 +75,17 @@ public class Avatar extends GameObject {
         return inputListener.isKeyPressed(KeyEvent.VK_RIGHT);
     }
 
-    public boolean isJumpPressed() {
-        return inputListener.isKeyPressed(KeyEvent.VK_SPACE);
+    public boolean isJumpPressedOnce() {
+        boolean isPressedNow = inputListener.isKeyPressed(KeyEvent.VK_SPACE);
+
+        boolean pressedThisFrame = isPressedNow && !wasJumpPressed;
+
+        wasJumpPressed = isPressedNow;
+
+        return pressedThisFrame;
     }
+
+
 
     public State getIdleState() {
         return idleState;
@@ -82,6 +98,14 @@ public class Avatar extends GameObject {
     public State getJumpState() {
         return jumpState;
     }
+
+    public State getDoubleJumpState() {return doubleJumpState;}
+
+    public State getAirWalkState() {return airWalkState;}
+
+    public State getDoubleAirWalkState() {return doubleAirWalkState;}
+
+    public Float getEnergy() {return energy;}
 
     public void addEnergy(int amount) {
         energy = Math.min(100, energy + amount);
@@ -99,14 +123,6 @@ public class Avatar extends GameObject {
     public void update(float deltaTime) {
         super.update(deltaTime);
         currentState.update();
-//        float xVel = 0;
-//        if(inputListener.isKeyPressed(KeyEvent.VK_LEFT))
-//            xVel -= VELOCITY_X;
-//        if(inputListener.isKeyPressed(KeyEvent.VK_RIGHT))
-//            xVel += VELOCITY_X;
-//        transform().setVelocityX(xVel);
-//        if(inputListener.isKeyPressed(KeyEvent.VK_SPACE) && getVelocity().y() == 0)
-//            transform().setVelocityY(VELOCITY_Y);
     }
 
     private HashMap<String, AnimationRenderable>createAnimation(){

@@ -28,12 +28,12 @@ public class Idle implements State{
     @Override
     public void update() {
 
-        if (avatar.isJumpPressed()) {
+        if (avatar.isJumpPressedOnce() && avatar.getEnergy()>=20) {
             avatar.setState(avatar.getJumpState());
             return;
         }
 
-        if (avatar.isLeftPressed() || avatar.isRightPressed()) {
+        if ((avatar.isLeftPressed() || avatar.isRightPressed()) && avatar.getEnergy()>=2) {
             avatar.setState(avatar.getRunState());
             return;
         }

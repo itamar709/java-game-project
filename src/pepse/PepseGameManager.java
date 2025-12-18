@@ -69,9 +69,7 @@ public class PepseGameManager extends GameManager {
         gameObjects().addGameObject(avatar, Layer.DEFAULT);
 
 
-
-
-// itamar tembel
+        
 
     }
 
