@@ -63,7 +63,7 @@ public class PepseGameManager extends GameManager {
         gameObjects().addGameObject(energyTextObject, Layer.UI);
 
         Consumer<Float> updateEnergyUi =
-                energy -> {energyTextRenderable.setString("Energy: " + energy + "%");};
+                energy -> {energyTextRenderable.setString("Energy: " + energy.intValue() + "%");};
 
         //Avatar
         float x = windowController.getWindowDimensions().x() / 2; //half screen width.
@@ -83,7 +83,7 @@ public class PepseGameManager extends GameManager {
 
         //trees
 
-        Flora flora = new Flora(terrain::groundHeightAt);
+        Flora flora = new Flora(terrain::getSnappedGroundHeightAt, placement);
 
         ArrayList<Tree> trees= flora.createInRange(0, (int)windowController.getWindowDimensions().x());
 

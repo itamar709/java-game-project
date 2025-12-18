@@ -36,6 +36,11 @@ public class Terrain {
                         (float)Math.sin((x + seed) * TERRAIN_FREQUENCY);
     }
 
+    public float getSnappedGroundHeightAt(float x) {
+        float rawY = groundHeightAt(x);
+        return (float) Math.floor(rawY / Block.SIZE) * Block.SIZE;
+    }
+
 
     public List<Block> createInRange(int minX, int maxX)
     {
@@ -69,4 +74,5 @@ public class Terrain {
     public static float getGroundHeightAt0(){
         return groundHeightAt0;
     }
+
 }
