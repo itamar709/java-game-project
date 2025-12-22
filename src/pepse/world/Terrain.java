@@ -59,9 +59,14 @@ public class Terrain {
             for (int i = 0; i < TERRAIN_DEPTH; i++) {
                 Vector2 location = new Vector2(x, topBlockY + (i * Block.SIZE));
 
+                int blockSeed = Math.abs(java.util.Objects.hash(x, (int)location.y(), seed));
+                blockSeed = blockSeed % 1000;
+                Color color =
+                        pepse.util.ColorSupplier.approximateColor(BASE_GROUND_COLOR, blockSeed/100);
+
+
                 //
-                Renderable renderable = new RectangleRenderable(
-                        pepse.util.ColorSupplier.approximateColor(BASE_GROUND_COLOR));
+                Renderable renderable = new RectangleRenderable(color);
 
                 Block block = new Block(location, renderable);
                 block.setTag("ground");
