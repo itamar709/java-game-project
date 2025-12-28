@@ -16,19 +16,27 @@ import java.awt.image.ImageProducer;
 import java.util.HashMap;
 import java.util.function.Consumer;
 
-
+/**
+ * Represents the user-controlled Avatar character in the game.
+ * The Avatar has energy, can move, jump, and interacts with game objects like fruits.
+ * It manages its own state (Idle, Run, Jump, etc.) and animations.
+ *
+ * @author Shlly and Itamar
+ */
 public class Avatar extends GameObject {
 
     private static final float GRAVITY = 600;
     private final UserInputListener inputListener;
     public static final Vector2 DIMENSIONS = new Vector2(45, 75);
     public static final float VELOCITY_X = 400;
+    // Implementation note: VELOCITY_Y is negative because the Y-axis is inverted (up is negative).
     public static final float VELOCITY_Y = -650;
 
     private State currentState;
     private ImageReader imageReader;
     private HashMap<String, AnimationRenderable> animation;
 
+    // States
     private State idleState;
     private State runState;
     private State jumpState;
@@ -36,18 +44,29 @@ public class Avatar extends GameObject {
     private State airWalkState;
     private State doubleAirWalkState;
 
+    // Energy and Interactions
     private Consumer<Float> updateEnergyUi;
     private Float energy=100f;
     private boolean wasJumpPressed = false;
     Consumer<GameObject> onFruitEaten;
 
 
-
+    /**
+     * Constructs a new Avatar instance.
+     * Initializes the physics, animations, states, and listeners.
+     *
+     * @param topLeftCorner   The initial position of the avatar (top-left corner).
+     * @param inputListener   Listener for reading user keyboard input.
+     * @param imageReader     Reader for loading avatar images and animations.
+     * @param UpdateEnergyUi  Callback to update the energy display in the UI.
+     * @param onFruitEaten    Callback to handle logic when a fruit is eaten.
+     */
     public Avatar(Vector2 topLeftCorner, UserInputListener inputListener, ImageReader imageReader,
                   Consumer<Float> UpdateEnergyUi, Consumer<GameObject> onFruitEaten) {
         super(topLeftCorner, DIMENSIONS, imageReader.readImage("assets/idle_0.png",
                 true));
 
+        // Physics configuration
         physics().preventIntersectionsFromDirection(Vector2.ZERO);
         transform().setAccelerationY(GRAVITY);
         this.inputListener = inputListener;
@@ -57,6 +76,7 @@ public class Avatar extends GameObject {
 
         this.animation = createAnimation();
 
+        // Initialize states
         idleState = new Idle(this, this.animation.get("idle"));
         runState  = new Run(this, this.animation.get("run"));
         jumpState = new Jump(this, this.animation.get("jump"));
@@ -71,14 +91,30 @@ public class Avatar extends GameObject {
 
     }
 
+    /**
+     * Checks if the left arrow key is currently pressed.
+     *
+     * @return True if the left key is pressed, false otherwise.
+     */
     public boolean isLeftPressed() {
         return inputListener.isKeyPressed(KeyEvent.VK_LEFT);
     }
 
+    /**
+     * Checks if the right arrow key is currently pressed.
+     *
+     * @return True if the right key is pressed, false otherwise.
+     */
     public boolean isRightPressed() {
         return inputListener.isKeyPressed(KeyEvent.VK_RIGHT);
     }
 
+    /**
+     * Checks if the jump key (Space) was pressed in the current frame.
+     * This method ensures that holding the key does not trigger continuous jumping.
+     *
+     * @return True if the space key was just pressed, false otherwise.
+     */
     public boolean isJumpPressedOnce() {
         boolean isPressedNow = inputListener.isKeyPressed(KeyEvent.VK_SPACE);
 
@@ -91,54 +127,106 @@ public class Avatar extends GameObject {
 
 
 
+    /**
+     * Returns the Idle state of the avatar.
+     *
+     * @return The Idle state object.
+     */
     public State getIdleState() {
         return idleState;
     }
 
+    /**
+     * Returns the Run state of the avatar.
+     *
+     * @return The Run state object.
+     */
     public State getRunState() {
         return runState;
     }
 
+    /**
+     * Returns the Jump state of the avatar.
+     *
+     * @return The Jump state object.
+     */
     public State getJumpState() {
         return jumpState;
     }
 
+    /**
+     * Returns the Double Jump state of the avatar.
+     *
+     * @return The Double Jump state object.
+     */
     public State getDoubleJumpState() {return doubleJumpState;}
 
+    /**
+     * Returns the Air Walk state of the avatar.
+     *
+     * @return The Air Walk state object.
+     */
     public State getAirWalkState() {return airWalkState;}
 
+    /**
+     * Returns the Double Air Walk state of the avatar.
+     *
+     * @return The Double Air Walk state object.
+     */
     public State getDoubleAirWalkState() {return doubleAirWalkState;}
 
+    /**
+     * Returns the current energy level of the avatar.
+     *
+     * @return The energy value (between 0 and 100).
+     */
     public Float getEnergy() {return energy;}
 
+    /**
+     * Adds energy to the avatar.
+     * The total energy is capped at 100.
+     *
+     * @param amount The amount of energy to add.
+     */
     public void addEnergy(int amount) {
         energy = Math.min(100, energy + amount);
         updateEnergyUi.accept(energy);
     }
 
+    /**
+     * Removes energy from the avatar.
+     *
+     * @param amount The amount of energy to remove.
+     */
     public void removeEnergy(int amount) {
         energy = Math.min(100, energy - amount);
         updateEnergyUi.accept(energy);
     }
 
+    /**
+     * Handles collisions with other game objects.
+     * Specific behavior is defined for interactions with fruits.
+     *
+     * @param other     The other GameObject involved in the collision.
+     * @param collision The collision data.
+     */
     @Override
     public void onCollisionEnter(GameObject other, Collision collision) {
         super.onCollisionEnter(other, collision);
-//        if (other.getTag().equals("ground")) {
-//            this.transform().setVelocityY(0f); // עצירה מוחלטת של תנועה
-//            this.setTopLeftCorner(new Vector2(
-//                    getTopLeftCorner().x(),
-//                    other.getTopLeftCorner().y() - Avatar.DIMENSIONS.y()
-//            ));
-//        }
 
-        // 2. טיפול בפירות - כאן רק מוסיפים אנרגיה ואוכלים
+        // Handle fruit consumption
         if (other.getTag().equals("fruit")) {
             this.addEnergy(10);
             onFruitEaten.accept(other);
         }
     }
 
+    /**
+     * Updates the avatar's logic every frame.
+     * Handles physics limits and delegates updates to the current state.
+     *
+     * @param deltaTime The time elapsed since the last frame.
+     */
     @Override
     public void update(float deltaTime) {
         if (getVelocity().y() > 500) {
@@ -148,6 +236,7 @@ public class Avatar extends GameObject {
         currentState.update();
     }
 
+    // Helper method to load and organize all avatar animations.
     private HashMap<String, AnimationRenderable>createAnimation(){
 
         HashMap<String, AnimationRenderable> map = new HashMap<>();
@@ -184,6 +273,12 @@ public class Avatar extends GameObject {
 
     }
 
+    /**
+     * Transitions the avatar to a new state.
+     * Exits the current state and enters the new one.
+     *
+     * @param state The new state to transition to.
+     */
     public void setState(State state) {
         if (currentState != null) {
             currentState.onExit();

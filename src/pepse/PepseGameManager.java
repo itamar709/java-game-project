@@ -29,6 +29,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * The main game manager for the PEPSE game.
+ * This class is responsible for initializing the game world, managing the infinite terrain generation,
+ * handling the day-night cycle, and orchestrating the interactions between the avatar and the environment.
+ *
+ * @author Shelly and Itamar
+ */
 public class PepseGameManager extends GameManager {
 
     private GameObject taskAnchor;
@@ -41,14 +48,23 @@ public class PepseGameManager extends GameManager {
     private float leftX;
     private float rightX;
 
-
+    /**
+     * Initializes the game resources, objects, and state.
+     * This method sets up the sky, sun, night cycle, terrain, avatar, and UI.
+     * It also configures the camera to follow the avatar.
+     *
+     * @param imageReader      Contains a single method: readImage, which reads an image from disk.
+     * @param soundReader      Contains a single method: readSound, which reads a wav file from disk.
+     * @param inputListener    Contains a single method: isKeyPressed, which returns whether a given key is currently pressed by the user or not.
+     * @param windowController Contains an array of helpful, self-explanatory methods to control the window size.
+     */
     @Override
     public void initializeGame(ImageReader imageReader, SoundReader soundReader,
                                UserInputListener inputListener, WindowController windowController) {
         super.initializeGame(imageReader, soundReader, inputListener, windowController);
 
 
-        /// ///////////////////////////////////////////////////////////////////////////////////////
+        // Seed initialization for consistent random generation
         int seed = (int) System.currentTimeMillis();
         this.terrain = new Terrain(windowController.getWindowDimensions(), seed);
         Vector2 initialPlacement = new Vector2(windowController.getWindowDimensions().x() / 2, 0);
@@ -65,32 +81,24 @@ public class PepseGameManager extends GameManager {
         float minX = -buffer;
         float maxX = windowWidth + buffer;
 
-        //sky
+        // Create Sky
         GameObject sky= Sky.create(windowController.getWindowDimensions());
         int skyLayer = Layer.BACKGROUND;
         gameObjects().addGameObject(sky, skyLayer);
 
-        //terrain
-//        Terrain terrain= new Terrain(windowController.getWindowDimensions(), 0);
-//        List<Block> blockList = terrain.createInRange(0, (int)windowController.getWindowDimensions().x());
-//
-//        for(Block block : blockList){
-//            gameObjects().addGameObject(block, Layer.STATIC_OBJECTS);
-//        }
-
-        //night
+        // Create Night effect (Dark overlay)
         GameObject night= Night.create(windowController.getWindowDimensions(), 15);
         gameObjects().addGameObject(night, Layer.FOREGROUND);
 
-        //sun
+        // Create Sun
         GameObject sun= Sun.create(windowController.getWindowDimensions(), 30);
         gameObjects().addGameObject(sun, Layer.BACKGROUND);
 
-        //sunHalo
+        // Create Sun Halo
         GameObject sunHalo= SunHalo.create(sun);
         gameObjects().addGameObject(sunHalo, Layer.BACKGROUND);
 
-        //energy
+        // Create Energy UI Display
         TextRenderable energyTextRenderable = new TextRenderable("Energy: 100%");
         GameObject energyTextObject = new GameObject(new Vector2(50, 50), new Vector2(100, 30),
                 energyTextRenderable);
@@ -98,16 +106,17 @@ public class PepseGameManager extends GameManager {
 
         gameObjects().addGameObject(energyTextObject, Layer.UI);
 
+        // Callback to update the energy text
         Consumer<Float> updateEnergyUi =
                 energy -> {energyTextRenderable.setString("Energy: " + energy.intValue() + "%");};
 
-        //world
+        // Initialize the initial world chunks
         initializeGameInRange(minX, maxX);
 
         this.rightX = maxX;
         this.leftX = minX;
 
-        //Avatar
+        // Create and place the Avatar
         float x = windowController.getWindowDimensions().x() / 2; //half screen width.
         float groundY = terrain.groundHeightAt(x); //the ground height at point x
 
@@ -124,30 +133,24 @@ public class PepseGameManager extends GameManager {
 
         gameObjects().addGameObject(avatar, Layer.DEFAULT);
 
-        // בתוך initializeGame, אחרי יצירת המצלמה או האווטאר:
-
-// 1. הגדרת מיקום (למשל, קצת מעל האדמה בנקודת ההתחלה)
+        // Debug/Test Object (Red Block)
         Vector2 testBlockPos = new Vector2(100, terrain.getSnappedGroundHeightAt(100) - Block.SIZE);
 
-// 2. יצירת רנדרבל אדום
         Renderable redRenderable = new RectangleRenderable(Color.RED);
 
-// 3. יצירת הבלוק
         GameObject testBlock = new GameObject(
                 testBlockPos,
                 new Vector2(Block.SIZE, Block.SIZE),
                 redRenderable
         );
 
-// 4. הוספה למשחק בשכבה נראית (למשל Layer.DEFAULT)
         this.gameObjects().addGameObject(testBlock, Layer.DEFAULT);
 
-
-        //ogen
+        // Initialize task anchor (invisible object for scheduling tasks)
         this.taskAnchor = new GameObject(Vector2.ZERO, Vector2.ZERO, null);
         this.gameObjects().addGameObject(taskAnchor, Layer.BACKGROUND);
 
-        //camera
+        // Setup Camera to follow the avatar
         Vector2 vec= new Vector2((int)windowController.getWindowDimensions().x()-placement.x(),
                 (int)(windowController.getWindowDimensions().y()-placement.y()));
 
@@ -157,15 +160,23 @@ public class PepseGameManager extends GameManager {
 
     }
 
+    /**
+     * Generates terrain and trees within a specific range of X coordinates.
+     * This method is used both during initialization and during the infinite world update loop.
+     *
+     * @param minX The starting X coordinate.
+     * @param maxX The ending X coordinate.
+     */
     public void initializeGameInRange(float minX, float maxX){
 
-        //terrain
+        // Generate terrain blocks
         List<Block> blockList = terrain.createInRange((int)minX, (int)maxX);
 
         for(Block block : blockList){
             gameObjects().addGameObject(block, Layer.STATIC_OBJECTS);
         }
 
+        // Generate trees (trunks, leaves, fruits)
         int padding = Block.SIZE * 5;
         ArrayList<Tree> trees = flora.createInRange((int)minX - padding, (int)maxX + padding);
 
@@ -186,6 +197,13 @@ public class PepseGameManager extends GameManager {
 
     }
 
+    /**
+     * Updates the game state every frame.
+     * Handles the infinite world generation logic by creating new chunks ahead of the camera
+     * and removing old chunks behind it.
+     *
+     * @param deltaTime The time elapsed since the last frame.
+     */
     @Override
     public void update(float deltaTime) {
         super.update(deltaTime);
@@ -193,6 +211,7 @@ public class PepseGameManager extends GameManager {
         float halfWindowWidth = windowController.getWindowDimensions().x() / 2;
         float safeMargin = halfWindowWidth * 2;
 
+        // Generate new terrain to the right if needed
         if (cameraX + halfWindowWidth > rightX) {
             initializeGameInRange(rightX, rightX + CHUNK_SIZE);
             float deleteUntilX = cameraX - halfWindowWidth - safeMargin;
@@ -201,6 +220,7 @@ public class PepseGameManager extends GameManager {
             leftX = deleteUntilX;
         }
 
+        // Generate new terrain to the left if needed
         if (cameraX - halfWindowWidth < leftX) {
             initializeGameInRange(leftX - CHUNK_SIZE, leftX);
             float deleteFromX = cameraX + halfWindowWidth + safeMargin;
@@ -210,6 +230,7 @@ public class PepseGameManager extends GameManager {
         }
     }
 
+    // Helper method to remove objects that are out of the active game range to save memory.
     private void removeOldObjects(float minX, float maxX) {
         for (GameObject obj : gameObjects()) {
             float objX = obj.getTopLeftCorner().x();
@@ -222,6 +243,12 @@ public class PepseGameManager extends GameManager {
         }
     }
 
+    /**
+     * Temporarily removes an object from the game and schedules its return.
+     * Used mainly for fruit regeneration logic.
+     *
+     * @param gameObject The object to be removed and later respawned.
+     */
     public void removeObjectTemp(GameObject gameObject){
         ScheduledTask task=  new ScheduledTask(
                 taskAnchor,
@@ -233,6 +260,11 @@ public class PepseGameManager extends GameManager {
         gameObjects().removeGameObject(gameObject);
     }
 
+    /**
+     * The main entry point of the application.
+     *
+     * @param args Command line arguments.
+     */
     public static void main(String[] args) {
         new PepseGameManager().run();
     }
