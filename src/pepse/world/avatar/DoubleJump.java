@@ -1,7 +1,6 @@
 package pepse.world.avatar;
 
 import danogl.gui.rendering.AnimationRenderable;
-
 import static pepse.world.avatar.Avatar.VELOCITY_Y;
 
 /**
@@ -9,12 +8,12 @@ import static pepse.world.avatar.Avatar.VELOCITY_Y;
  * This state is entered when the player triggers a second jump while already in the air.
  * It consumes a significant amount of energy to apply additional vertical velocity.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class DoubleJump implements State{
 
-    private Avatar avatar;
-    private AnimationRenderable animation;
+    private final Avatar avatar;
+    private final AnimationRenderable animation;
 
     /**
      * Initializes the DoubleJump state.

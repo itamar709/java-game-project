@@ -8,7 +8,7 @@ import danogl.gui.rendering.AnimationRenderable;
  * The avatar can transition to running or jumping if the appropriate inputs are detected
  * and sufficient energy is available.
  *
- * @author Selly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class Idle implements State{
     private final Avatar avatar;
@@ -66,7 +66,5 @@ public class Idle implements State{
             return;
         }
         avatar.addEnergy(1);
-
     }
-
 }

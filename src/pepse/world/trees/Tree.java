@@ -1,20 +1,27 @@
 package pepse.world.trees;
 
-import danogl.GameObject;
-import danogl.collisions.Layer;
 import danogl.components.ScheduledTask;
-import danogl.components.Transition;
 import danogl.gui.rendering.OvalRenderable;
 import danogl.gui.rendering.RectangleRenderable;
 import danogl.gui.rendering.Renderable;
 import danogl.util.Vector2;
 import pepse.world.Block;
-
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
+/**
+ * Represents a procedurally generated tree composed of trunk, leaves, and fruits blocks.
+ *
+ * A {@code Tree} is generated deterministically using a given seed. The trunk height and the
+ * distribution of leaves and fruits are derived from the seed, and all components are created
+ * as {@link Block} objects positioned relative to a given base location.
+ *
+ * <p>The generated blocks are exposed as lists so that a world manager can add them to the game.
+ * Leaves may include scheduled animations (e.g., size/angle transitions).</p>
+ *
+ * @author Shelly Revivo and Itamar Rahamim
+ */
 public class Tree {
 
     private static final Color BASE_TRUNK_COLOR = new Color(100, 50,20);
@@ -24,12 +31,21 @@ public class Tree {
 
     private final int seed;
 
-    /////////////////////////PRIVATE FIELDS////////////////////////////////////////
-
+    /** The blocks that form the tree trunk (tagged {@code "trunk"}). */
     public ArrayList<Block> trunk;
+    /** The blocks that form the tree canopy (tagged {@code "leaf"}). */
     public ArrayList<Block> leafs;
+    /** The blocks that represent fruits on/near the canopy (tagged {@code "fruit"}). */
     public ArrayList<Block> fruits;
 
+    /**
+     * Constructs a new tree rooted at the given location.
+     *
+     * The trunk height and the placement of leaves and fruits are determined by the provided seed.
+     *
+     * @param location The base (ground) location from which the tree trunk grows upward.
+     * @param seed     A seed used to deterministically generate the tree's structure.
+     */
     public Tree(Vector2 location, int seed) {
         Random random = new Random(seed);
         int trunkHeight = random.nextInt(
@@ -44,6 +60,13 @@ public class Tree {
         this.fruits = createFruits(leafsLocations);
     }
 
+    /**
+     * Creates the trunk blocks starting above the given base location.
+     *
+     * @param location   The base (ground) location of the trunk.
+     * @param trunkHeight The number of blocks in the trunk.
+     * @return A list of blocks composing the trunk.
+     */
     private ArrayList<Block> createTrunk(Vector2 location, int trunkHeight) {
         ArrayList<Block> trunk = new ArrayList<Block>();
         //cal color
@@ -60,6 +83,15 @@ public class Tree {
         return trunk;
     }
 
+    /**
+     * Creates leaf blocks in a square area around the canopy location.
+     *
+     * Leaf positions are sampled with a fixed frequency using the tree seed. Each leaf is also
+     * assigned scheduled tasks that may animate it over time.
+     *
+     * @param leafsLocations The top-of-trunk location around which leaves are generated.
+     * @return A list of leaf blocks.
+     */
     private ArrayList<Block> createLeafs(Vector2 leafsLocations) {
 
         ArrayList<Block> leafsList = new java.util.ArrayList<>();
@@ -92,6 +124,15 @@ public class Tree {
 
     }
 
+    /**
+     * Creates fruit blocks in a square area around the canopy location.
+     *
+     * Fruit positions are sampled with a low frequency using the tree seed. Fruits are not created
+     * at coordinates occupied by trunk blocks. Fruit color is chosen deterministically per position.
+     *
+     * @param leafsLocations The canopy location around which fruits are generated.
+     * @return A list of fruit blocks.
+     */
     private ArrayList<Block> createFruits(Vector2 leafsLocations) {
 
         ArrayList<Block> fruitsList = new java.util.ArrayList<>();
@@ -125,8 +166,16 @@ public class Tree {
 
     }
 
-
-
+    /**
+     * Samples block positions in a square grid around a center location using a fixed probability.
+     * The sampling is deterministic for a given seed. The returned positions are aligned to the
+     * world's block grid.
+     *
+     * @param location The center location of the sampled area.
+     * @param freq     The probability of including each grid position.
+     * @param seed     A seed controlling deterministic sampling.
+     * @return A list of sampled positions.
+     */
     private static ArrayList<Vector2> createBlocksInFreq(Vector2 location, float freq, int seed) {
         ArrayList<Vector2> vectorList = new java.util.ArrayList<>();
         Random random = new Random(seed);
@@ -145,11 +194,5 @@ public class Tree {
             }
         }
         return vectorList;
-
     }
-
-
-
-
-
 }

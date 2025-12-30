@@ -5,7 +5,6 @@ import danogl.components.GameObjectPhysics;
 import danogl.components.Transition;
 import danogl.gui.rendering.Renderable;
 import danogl.util.Vector2;
-
 import java.awt.*;
 import java.util.Random;
 
@@ -14,8 +13,7 @@ import java.util.Random;
  * Blocks are fixed-size rectangular objects that serve as the building units for the terrain
  * and other structures (like tree trunks and leaves).
  * They are defined as immovable physical objects.
- *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class Block extends GameObject {
     /**
@@ -32,7 +30,6 @@ public class Block extends GameObject {
      * Constructs a new Block instance.
      * Initializes the block with fixed dimensions based on the SIZE constant.
      * The block is configured to be immovable and prevents intersections from all directions.
-     *
      * @param topLeftCorner The top-left corner position of the block in the world.
      * @param renderable    The visual representation of the block (color/image).
      */
@@ -76,5 +73,4 @@ public class Block extends GameObject {
                 Transition.TransitionType.TRANSITION_BACK_AND_FORTH,
                 null);
     }
-
 }

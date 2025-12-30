@@ -10,7 +10,7 @@ import static pepse.world.avatar.Avatar.VELOCITY_Y;
  * It consumes energy upon entry and allows transitioning to aerial movement,
  * double jumping, or landing.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class Jump implements State{
 

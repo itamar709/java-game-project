@@ -7,12 +7,12 @@ import danogl.gui.rendering.AnimationRenderable;
  * This state handles aerial movement, direction flipping, and transitions to
  * double-jumping or landing.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class AirWalk implements State{
 
-    private Avatar avatar;
-    private AnimationRenderable animation;
+    private final Avatar avatar;
+    private final AnimationRenderable animation;
 
     /**
      * Initializes the AirWalk state.

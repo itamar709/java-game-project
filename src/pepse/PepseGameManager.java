@@ -23,7 +23,6 @@ import pepse.world.daynight.Sun;
 import pepse.world.daynight.SunHalo;
 import pepse.world.trees.Flora;
 import pepse.world.trees.Tree;
-
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,7 +65,6 @@ public class PepseGameManager extends GameManager {
     public void initializeGame(ImageReader imageReader, SoundReader soundReader,
                                UserInputListener inputListener, WindowController windowController) {
         super.initializeGame(imageReader, soundReader, inputListener, windowController);
-
 
         // Seed initialization for consistent random generation
         int seed = (int) System.currentTimeMillis();
@@ -111,8 +109,6 @@ public class PepseGameManager extends GameManager {
         );
 
         this.gameObjects().addGameObject(testBlock, Layer.DEFAULT);
-
-
     }
 
     /**
@@ -208,8 +204,14 @@ public class PepseGameManager extends GameManager {
         gameObjects().removeGameObject(gameObject);
     }
 
-    /// /////////////////////////////////////PRIVATE METHODS////////////////////////////
+    ////////////////////////////////////////PRIVATE METHODS////////////////////////////
 
+    /**
+     * Creates and adds the static environmental game objects (sky, night overlay, sun, and sun halo)
+     * to the appropriate layers.
+     * The environment objects are sized according to the window dimensions and are added to the
+     * background/foreground layers to produce the global visual atmosphere.
+     */
     private void createEnvironment(){
         // Create Sky
         GameObject sky= Sky.create(windowController.getWindowDimensions());
@@ -229,6 +231,13 @@ public class PepseGameManager extends GameManager {
         gameObjects().addGameObject(sunHalo, Layer.BACKGROUND);
     }
 
+    /**
+     * Creates the on-screen energy UI element and returns a callback for updating it.
+     * The returned {@link java.util.function.Consumer} should be invoked with the current energy value
+     * (as a percentage) whenever the energy changes, and it will update the displayed text accordingly.
+     *
+     * @return A callback that updates the energy text UI when provided with the current energy value.
+     */
     private Consumer<Float> createEnergyUi() {
         TextRenderable energyTextRenderable = new TextRenderable("Energy: 100%");
         GameObject energyTextObject = new GameObject(ENERGY_PLACEMENT, ENERGY_DIMENSION,
@@ -244,6 +253,15 @@ public class PepseGameManager extends GameManager {
         return updateEnergyUi;
     }
 
+    /**
+     * Creates the avatar, places it at the center of the screen above the terrain, and sets the camera
+     * to follow it.
+     * The avatar is positioned using the terrain height at the horizontal midpoint of the window.
+     * The method also connects the avatar to the energy UI updater and an object-removal callback.
+     *
+     * @param imageReader     Used by the avatar to load and render its sprites/animations.
+     * @param inputListener   Used by the avatar to read user input and respond to controls.
+     */
     private void createAvatar(ImageReader imageReader,
                               UserInputListener inputListener){
         float x = windowController.getWindowDimensions().x() / 2; //half screen width.
@@ -270,12 +288,25 @@ public class PepseGameManager extends GameManager {
                 windowController.getWindowDimensions()));
     }
 
+    /**
+     * Creates an invisible "anchor" {@link GameObject} used for scheduling tasks.
+     * Some frameworks require a {@link GameObject} context for {@link danogl.components.ScheduledTask}s.
+     * This method creates such an object, stores it in {@code taskAnchor}, and adds it to a background layer.
+     */
     private void crateAnchor(){
         this.taskAnchor = new GameObject(Vector2.ZERO, Vector2.ZERO, null);
         this.gameObjects().addGameObject(taskAnchor, Layer.BACKGROUND);
     }
 
-    // Helper method to remove objects that are out of the active game range to save memory.
+    /**
+     * Removes world objects that are outside the active horizontal range in order to save memory.
+     * The method scans the current game object collection and removes objects tagged as
+     * {@code "ground"}, {@code "trunk"}, {@code "leaf"}, or {@code "fruit"} that are no longer relevant.
+     * Objects are removed from different layers depending on their tag.
+     *
+     * @param minX The minimum x-coordinate (inclusive) of the active game range.
+     * @param maxX The maximum x-coordinate (inclusive) of the active game range.
+     */
     private void removeOldObjects(float minX, float maxX) {
         List<GameObject> toRemove = new ArrayList<>();
         for (GameObject obj : gameObjects()) {
@@ -303,7 +334,6 @@ public class PepseGameManager extends GameManager {
             }
         }
     }
-
 
     /**
      * The main entry point of the application.

@@ -6,12 +6,12 @@ import danogl.gui.rendering.AnimationRenderable;
  * Represents the state of the Avatar when moving horizontally in the air after a double jump.
  * In this state, the avatar can move sideways but cannot jump again until landing.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class DoubleAirWalk implements State{
 
-    Avatar avatar;
-    AnimationRenderable animation;
+    private final Avatar avatar;
+    private final AnimationRenderable animation;
 
     /**
      * Initializes the DoubleAirWalk state.
@@ -64,6 +64,5 @@ public class DoubleAirWalk implements State{
         if (avatar.getVelocity().y() == 0) {
             avatar.setState(avatar.getIdleState());
         }
-
     }
 }

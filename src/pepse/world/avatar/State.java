@@ -5,7 +5,7 @@ package pepse.world.avatar;
  * This interface is part of the State Design Pattern, allowing the Avatar to delegate
  * its behavior (animation, physics, input handling) to the current active state object.
  *
- * @author [Your Name]
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public interface State {
 

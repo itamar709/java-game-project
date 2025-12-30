@@ -8,7 +8,7 @@ import danogl.gui.rendering.AnimationRenderable;
  * Running requires and consumes energy continuously. If the avatar runs out of energy
  * or stops moving, it transitions back to the Idle state.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class Run implements State{
 
@@ -78,6 +78,5 @@ public class Run implements State{
         if (xVel == 0) {
             avatar.setState(avatar.getIdleState());
         }
-
     }
 }

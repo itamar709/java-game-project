@@ -3,10 +3,8 @@ package pepse.world;
 import danogl.gui.rendering.RectangleRenderable;
 import danogl.gui.rendering.Renderable;
 import danogl.util.Vector2;
-
 import java.awt.*;
 import java.util.List;
-import java.util.Random;
 
 /**
  * Responsible for generating the game terrain.
@@ -14,7 +12,7 @@ import java.util.Random;
  * at any given x-coordinate using a procedural generation algorithm (sine wave).
  * It ensures that the terrain is consistent based on a given seed.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class Terrain {
     private static final Color BASE_GROUND_COLOR = new Color(212, 123,74);
@@ -39,8 +37,6 @@ public class Terrain {
         this.windowDimensions = windowDimensions;
         this.seed = seed;
         this.groundHeightAt0= windowDimensions.y()*2/3;
-        //this.random = new Random(seed);
-
     }
 
     /**
@@ -119,5 +115,4 @@ public class Terrain {
     public static float getGroundHeightAt0(){
         return groundHeightAt0;
     }
-
 }

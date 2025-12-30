@@ -5,7 +5,6 @@ import danogl.components.CoordinateSpace;
 import danogl.components.Transition;
 import danogl.gui.rendering.RectangleRenderable;
 import danogl.util.Vector2;
-
 import java.awt.*;
 
 /**
@@ -13,7 +12,7 @@ import java.awt.*;
  * The night is represented by a black rectangular overlay that covers the entire screen.
  * The opacity of this overlay changes cyclically to simulate the transition between day and night.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class Night {
 

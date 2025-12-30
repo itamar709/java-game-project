@@ -1,18 +1,16 @@
 package pepse.world;
 
-import danogl.GameManager;
 import danogl.GameObject;
 import danogl.components.CoordinateSpace;
 import danogl.gui.rendering.RectangleRenderable;
 import danogl.util.Vector2;
-
 import java.awt.*;
 
 /**
  * Represents the sky in the game world.
  * The sky is a background object that covers the entire screen and follows the camera.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class Sky {
 
@@ -36,6 +34,5 @@ public class Sky {
         sky.setCoordinateSpace(CoordinateSpace.CAMERA_COORDINATES);
         sky.setTag("sky");
         return sky;
-
     }
 }

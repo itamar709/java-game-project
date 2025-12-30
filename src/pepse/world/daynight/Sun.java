@@ -6,7 +6,6 @@ import danogl.components.Transition;
 import danogl.gui.rendering.OvalRenderable;
 import danogl.util.Vector2;
 import pepse.world.Terrain;
-
 import java.awt.*;
 
 /**
@@ -14,7 +13,7 @@ import java.awt.*;
  * The sun functions as a visual indicator of the day-night cycle, moving in a circular path
  * across the sky based on a defined cycle length.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class Sun {
     private static final int SIZE=90;
@@ -28,8 +27,8 @@ public class Sun {
      * @param cycleLength The time (in seconds) it takes for the sun to complete one full cycle (360 degrees).
      * @return The created Sun GameObject.
      */
-    public static GameObject create(Vector2 windowDimentions, float cycleLength) {
-        float x= windowDimentions.x()/2-(SIZE/2);
+    public static GameObject create(Vector2 windowDimensions, float cycleLength) {
+        float x= windowDimensions.x()/2-(SIZE/2);
         float y= Terrain.getGroundHeightAt0() /2;
         Vector2 position = new Vector2(x, y);
         Vector2 dimensions = new Vector2(SIZE,SIZE);
@@ -38,7 +37,7 @@ public class Sun {
 
         // Ensure the sun moves with the camera (UI layer) so it stays visible
         sun.setCoordinateSpace(CoordinateSpace.CAMERA_COORDINATES);
-        Vector2 cycleCenter= new Vector2(windowDimentions.x()/2, Terrain.getGroundHeightAt0());
+        Vector2 cycleCenter= new Vector2(windowDimensions.x()/2, Terrain.getGroundHeightAt0());
 
         // Create a transition for the circular movement.
         // The lambda calculates the new center by rotating the initial vector around the cycle center.

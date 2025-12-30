@@ -2,19 +2,15 @@ package pepse.world.daynight;
 
 import danogl.GameObject;
 import danogl.components.CoordinateSpace;
-import danogl.components.Transition;
 import danogl.gui.rendering.OvalRenderable;
 import danogl.util.Vector2;
-import pepse.world.Terrain;
-//import danogl.components.Component;
-
 import java.awt.*;
 
 /**
  * Represents the halo effect surrounding the sun.
  * The halo is a semi-transparent circle that follows the sun's movement to create a glowing effect.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class SunHalo {
 

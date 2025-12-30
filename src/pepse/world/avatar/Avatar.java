@@ -2,17 +2,12 @@ package pepse.world.avatar;
 
 import danogl.GameObject;
 import danogl.collisions.Collision;
-import danogl.components.CoordinateSpace;
 import danogl.gui.ImageReader;
 import danogl.gui.UserInputListener;
 import danogl.gui.rendering.AnimationRenderable;
 import danogl.gui.rendering.Renderable;
 import danogl.util.Vector2;
-import danogl.components.GameObjectPhysics;
-import pepse.world.Block;
-
 import java.awt.event.KeyEvent;
-import java.awt.image.ImageProducer;
 import java.util.HashMap;
 import java.util.function.Consumer;
 
@@ -21,7 +16,7 @@ import java.util.function.Consumer;
  * The Avatar has energy, can move, jump, and interacts with game objects like fruits.
  * It manages its own state (Idle, Run, Jump, etc.) and animations.
  *
- * @author Shlly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class Avatar extends GameObject {
 
@@ -33,19 +28,19 @@ public class Avatar extends GameObject {
     public static final float VELOCITY_Y = -650;
 
     private State currentState;
-    private ImageReader imageReader;
-    private HashMap<String, AnimationRenderable> animation;
+    private final ImageReader imageReader;
+    private final HashMap<String, AnimationRenderable> animation;
 
     // States
-    private State idleState;
-    private State runState;
-    private State jumpState;
-    private State doubleJumpState;
-    private State airWalkState;
-    private State doubleAirWalkState;
+    private final State idleState;
+    private final State runState;
+    private final State jumpState;
+    private final State doubleJumpState;
+    private final State airWalkState;
+    private final State doubleAirWalkState;
 
     // Energy and Interactions
-    private Consumer<Float> updateEnergyUi;
+    private final Consumer<Float> updateEnergyUi;
     private Float energy=100f;
     private boolean wasJumpPressed = false;
     Consumer<GameObject> onFruitEaten;
@@ -85,10 +80,6 @@ public class Avatar extends GameObject {
         doubleAirWalkState = new DoubleAirWalk(this, this.animation.get("run"));
 
         setState(idleState);
-
-
-
-
     }
 
     /**
@@ -124,8 +115,6 @@ public class Avatar extends GameObject {
 
         return pressedThisFrame;
     }
-
-
 
     /**
      * Returns the Idle state of the avatar.
@@ -236,6 +225,21 @@ public class Avatar extends GameObject {
         currentState.update();
     }
 
+    /**
+     * Transitions the avatar to a new state.
+     * Exits the current state and enters the new one.
+     *
+     * @param state The new state to transition to.
+     */
+    public void setState(State state) {
+        if (currentState != null) {
+            currentState.onExit();
+        }
+
+        currentState = state;
+        currentState.onEnter();
+    }
+
     // Helper method to load and organize all avatar animations.
     private HashMap<String, AnimationRenderable>createAnimation(){
 
@@ -270,22 +274,5 @@ public class Avatar extends GameObject {
         map.put("run",new  AnimationRenderable(frames02, 0.2f));
 
         return map;
-
     }
-
-    /**
-     * Transitions the avatar to a new state.
-     * Exits the current state and enters the new one.
-     *
-     * @param state The new state to transition to.
-     */
-    public void setState(State state) {
-        if (currentState != null) {
-            currentState.onExit();
-        }
-
-        currentState = state;
-        currentState.onEnter();
-    }
-
 }
