@@ -23,32 +23,23 @@ public class Flora {
     public ArrayList<Tree> createInRange(int minX, int maxX) {
         ArrayList<Tree> trees = new ArrayList<>();
 
-        // עיגול לבלוק הקרוב ביותר
-        int startX = (int) Math.floor((float) minX / Block.SIZE) * Block.SIZE;
+        int step = Block.SIZE * 6;
 
-        for (int x = startX; x < maxX; x += Block.SIZE) {
+        // עיגול להתחלה לפי ה-step (לא לפי Block.SIZE)
+        int startX = (int) Math.floor((float) minX / step) * step;
 
-            // כאן הקסם: במקום להשתמש רק ב-x, אנחנו "מערבבים" אותו עם מספר גדול.
-            // זה גורם לזרע של x=30 להיות שונה לגמרי מהזרע של x=60.
+        for (int x = startX; x < maxX; x += step) {
+
             int mixedSeed = java.util.Objects.hash(x, seed);
             Random random = new Random(mixedSeed);
 
-            // בדיקה שהעץ לא צומח על האווטאר (טווח קטן של 2 בלוקים)
             boolean isInsideAvatar = x >= forbiddenLocation.x() - Block.SIZE * 2 &&
                     x <= (forbiddenLocation.x() + Avatar.DIMENSIONS.x() + Block.SIZE * 2);
 
-            // הגרלה של 10% סיכוי לעץ
-            if (random.nextFloat() < 0.1f) {
-                if (!isInsideAvatar) {
-                    float y = getGroundHeightAt.apply((float)x);
-
-                    // אנחנו שולחים את ה-mixedSeed לבנאי של Tree
-                    // הערה: את צריכה לעדכן את הבנאי של Tree שיקבל (Vector2, int)
-                    trees.add(new Tree(new Vector2(x, y), mixedSeed));
-
-                    // דילוג כדי שלא יהיה יער צפוף מדי
-                    x += Block.SIZE * 5;
-                }
+            // הסתברות: כוונו לפי כמה עצים אתם רוצים
+            if (!isInsideAvatar && random.nextFloat() < 0.4f) {
+                float y = getGroundHeightAt.apply((float) x);
+                trees.add(new Tree(new Vector2(x, y), mixedSeed));
             }
         }
         return trees;

@@ -24,7 +24,8 @@ public class Tree {
 
     private final int seed;
 
-    /// //////////////////////////////////////////////////////////////
+    /////////////////////////PRIVATE FIELDS////////////////////////////////////////
+
     public ArrayList<Block> trunk;
     public ArrayList<Block> leafs;
     public ArrayList<Block> fruits;
@@ -43,7 +44,7 @@ public class Tree {
         this.fruits = createFruits(leafsLocations);
     }
 
-    public ArrayList<Block> createTrunk(Vector2 location, int trunkHeight) {
+    private ArrayList<Block> createTrunk(Vector2 location, int trunkHeight) {
         ArrayList<Block> trunk = new ArrayList<Block>();
         //cal color
         Renderable renderable = new RectangleRenderable(
@@ -59,7 +60,7 @@ public class Tree {
         return trunk;
     }
 
-    public ArrayList<Block> createLeafs(Vector2 leafsLocations) {
+    private ArrayList<Block> createLeafs(Vector2 leafsLocations) {
 
         ArrayList<Block> leafsList = new java.util.ArrayList<>();
         //Random random = new Random();
@@ -91,14 +92,24 @@ public class Tree {
 
     }
 
-    public ArrayList<Block> createFruits(Vector2 leafsLocations) {
+    private ArrayList<Block> createFruits(Vector2 leafsLocations) {
 
         ArrayList<Block> fruitsList = new java.util.ArrayList<>();
         //Random random = new Random();
 
-        ArrayList<Vector2> location= createBlocksInFreq(leafsLocations, 0.02f, seed );
+        java.util.HashSet<String> trunkPositions = new java.util.HashSet<>();
+        for (Block b : this.trunk) {
+            Vector2 p = b.getTopLeftCorner();
+            trunkPositions.add(p.x() + "," + p.y());
+        }
+
+        ArrayList<Vector2> location= createBlocksInFreq(leafsLocations, 0.02f, seed);
 
         for (Vector2 locationBlock : location) {
+            if (trunkPositions.contains(locationBlock.x() + "," + locationBlock.y())) {
+                continue;
+            }
+
             int fruitSeed = java.util.Objects.hash(locationBlock.x(), locationBlock.y(), seed);
             Random fruitRandom = new Random(fruitSeed);
             Color baseColor = (fruitRandom.nextFloat() < 0.5) ?
@@ -108,8 +119,6 @@ public class Tree {
             fruit.setTag("fruit");
             fruitsList.add(fruit);
 
-            fruit.setTag("fruit");
-            fruitsList.add(fruit);
 
         }
         return fruitsList;

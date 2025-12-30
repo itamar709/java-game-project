@@ -34,19 +34,23 @@ import java.util.function.Consumer;
  * This class is responsible for initializing the game world, managing the infinite terrain generation,
  * handling the day-night cycle, and orchestrating the interactions between the avatar and the environment.
  *
- * @author Shelly and Itamar
+ * @author Shelly Revivo and Itamar Rahamim
  */
 public class PepseGameManager extends GameManager {
+
+    private static final int CHUNK_SIZE = 500;
+    private static final float GAME_PERIOD=30F;
+    private static final Vector2 ENERGY_PLACEMENT= new Vector2(50, 50);
+    private static final Vector2 ENERGY_DIMENSION=  new Vector2(100, 30);
 
     private GameObject taskAnchor;
     private Terrain terrain;
     private Flora flora;
     private WindowController windowController;
-
-    private static final int CHUNK_SIZE = 500;
-
     private float leftX;
     private float rightX;
+
+    public Consumer<Float> updateEnergyUi;
 
     /**
      * Initializes the game resources, objects, and state.
@@ -81,34 +85,8 @@ public class PepseGameManager extends GameManager {
         float minX = -buffer;
         float maxX = windowWidth + buffer;
 
-        // Create Sky
-        GameObject sky= Sky.create(windowController.getWindowDimensions());
-        int skyLayer = Layer.BACKGROUND;
-        gameObjects().addGameObject(sky, skyLayer);
-
-        // Create Night effect (Dark overlay)
-        GameObject night= Night.create(windowController.getWindowDimensions(), 15);
-        gameObjects().addGameObject(night, Layer.FOREGROUND);
-
-        // Create Sun
-        GameObject sun= Sun.create(windowController.getWindowDimensions(), 30);
-        gameObjects().addGameObject(sun, Layer.BACKGROUND);
-
-        // Create Sun Halo
-        GameObject sunHalo= SunHalo.create(sun);
-        gameObjects().addGameObject(sunHalo, Layer.BACKGROUND);
-
-        // Create Energy UI Display
-        TextRenderable energyTextRenderable = new TextRenderable("Energy: 100%");
-        GameObject energyTextObject = new GameObject(new Vector2(50, 50), new Vector2(100, 30),
-                energyTextRenderable);
-        energyTextObject.setCoordinateSpace(CoordinateSpace.CAMERA_COORDINATES);
-
-        gameObjects().addGameObject(energyTextObject, Layer.UI);
-
-        // Callback to update the energy text
-        Consumer<Float> updateEnergyUi =
-                energy -> {energyTextRenderable.setString("Energy: " + energy.intValue() + "%");};
+        createEnvironment();
+        this.updateEnergyUi= createEnergyUi();
 
         // Initialize the initial world chunks
         initializeGameInRange(minX, maxX);
@@ -117,23 +95,11 @@ public class PepseGameManager extends GameManager {
         this.leftX = minX;
 
         // Create and place the Avatar
-        float x = windowController.getWindowDimensions().x() / 2; //half screen width.
-        float groundY = terrain.groundHeightAt(x); //the ground height at point x
+        createAvatar(imageReader, inputListener);
 
-        Vector2 placement = new Vector2(x, groundY - Avatar.DIMENSIONS.y()
-        );
+        crateAnchor();
 
-        Avatar avatar = new Avatar(
-                placement,
-                inputListener,
-                imageReader,
-                updateEnergyUi,
-                this::removeObjectTemp
-        );
-
-        gameObjects().addGameObject(avatar, Layer.DEFAULT);
-
-        // Debug/Test Object (Red Block)
+        // Debug/Test Object (Red Block)//////////////////////////////////////////////////////////
         Vector2 testBlockPos = new Vector2(100, terrain.getSnappedGroundHeightAt(100) - Block.SIZE);
 
         Renderable redRenderable = new RectangleRenderable(Color.RED);
@@ -145,17 +111,6 @@ public class PepseGameManager extends GameManager {
         );
 
         this.gameObjects().addGameObject(testBlock, Layer.DEFAULT);
-
-        // Initialize task anchor (invisible object for scheduling tasks)
-        this.taskAnchor = new GameObject(Vector2.ZERO, Vector2.ZERO, null);
-        this.gameObjects().addGameObject(taskAnchor, Layer.BACKGROUND);
-
-        // Setup Camera to follow the avatar
-        Vector2 vec= new Vector2((int)windowController.getWindowDimensions().x()-placement.x(),
-                (int)(windowController.getWindowDimensions().y()-placement.y()));
-
-        setCamera(new Camera(avatar, Vector2.ZERO, windowController.getWindowDimensions(),
-                windowController.getWindowDimensions()));
 
 
     }
@@ -177,8 +132,8 @@ public class PepseGameManager extends GameManager {
         }
 
         // Generate trees (trunks, leaves, fruits)
-        int padding = Block.SIZE * 5;
-        ArrayList<Tree> trees = flora.createInRange((int)minX - padding, (int)maxX + padding);
+        //int padding = Block.SIZE * 5;
+        ArrayList<Tree> trees = flora.createInRange((int)minX, (int)maxX);
 
         for(Tree tree : trees){
             for(Block block : tree.trunk) {
@@ -211,7 +166,7 @@ public class PepseGameManager extends GameManager {
         float halfWindowWidth = windowController.getWindowDimensions().x() / 2;
         float safeMargin = halfWindowWidth * 2;
 
-        // Generate new terrain to the right if needed
+        // Generate new world to the right if needed
         if (cameraX + halfWindowWidth > rightX) {
             initializeGameInRange(rightX, rightX + CHUNK_SIZE);
             float deleteUntilX = cameraX - halfWindowWidth - safeMargin;
@@ -220,7 +175,7 @@ public class PepseGameManager extends GameManager {
             leftX = deleteUntilX;
         }
 
-        // Generate new terrain to the left if needed
+        // Generate new world to the left if needed
         if (cameraX - halfWindowWidth < leftX) {
             initializeGameInRange(leftX - CHUNK_SIZE, leftX);
             float deleteFromX = cameraX + halfWindowWidth + safeMargin;
@@ -230,18 +185,6 @@ public class PepseGameManager extends GameManager {
         }
     }
 
-    // Helper method to remove objects that are out of the active game range to save memory.
-    private void removeOldObjects(float minX, float maxX) {
-        for (GameObject obj : gameObjects()) {
-            float objX = obj.getTopLeftCorner().x();
-            if (obj.getTag().equals("ground") || obj.getTag().equals("trunk") || obj.getTag().equals("leaf")) {
-                if (objX >= minX && objX <= maxX) {
-                    gameObjects().removeGameObject(obj, Layer.STATIC_OBJECTS);
-                    gameObjects().removeGameObject(obj, Layer.STATIC_OBJECTS + 1);
-                }
-            }
-        }
-    }
 
     /**
      * Temporarily removes an object from the game and schedules its return.
@@ -252,13 +195,115 @@ public class PepseGameManager extends GameManager {
     public void removeObjectTemp(GameObject gameObject){
         ScheduledTask task=  new ScheduledTask(
                 taskAnchor,
-                30f,
+                GAME_PERIOD,
                 false,
-                () -> gameObjects().addGameObject(gameObject, Layer.DEFAULT)
+                () -> {
+                    float x = gameObject.getTopLeftCorner().x();
+                    if (x >= leftX && x <= rightX) {
+                        gameObjects().addGameObject(gameObject, Layer.DEFAULT);
+                    }
+                }
         );
 
         gameObjects().removeGameObject(gameObject);
     }
+
+    /// /////////////////////////////////////PRIVATE METHODS////////////////////////////
+
+    private void createEnvironment(){
+        // Create Sky
+        GameObject sky= Sky.create(windowController.getWindowDimensions());
+        int skyLayer = Layer.BACKGROUND;
+        gameObjects().addGameObject(sky, skyLayer);
+
+        // Create Night effect (Dark overlay)
+        GameObject night= Night.create(windowController.getWindowDimensions(), GAME_PERIOD/2);
+        gameObjects().addGameObject(night, Layer.FOREGROUND);
+
+        // Create Sun
+        GameObject sun= Sun.create(windowController.getWindowDimensions(), GAME_PERIOD);
+        gameObjects().addGameObject(sun, Layer.BACKGROUND);
+
+        // Create Sun Halo
+        GameObject sunHalo= SunHalo.create(sun);
+        gameObjects().addGameObject(sunHalo, Layer.BACKGROUND);
+    }
+
+    private Consumer<Float> createEnergyUi() {
+        TextRenderable energyTextRenderable = new TextRenderable("Energy: 100%");
+        GameObject energyTextObject = new GameObject(ENERGY_PLACEMENT, ENERGY_DIMENSION,
+                energyTextRenderable);
+        energyTextObject.setCoordinateSpace(CoordinateSpace.CAMERA_COORDINATES);
+
+        gameObjects().addGameObject(energyTextObject, Layer.UI);
+
+        // Callback to update the energy text
+        Consumer<Float> updateEnergyUi =
+                energy -> {energyTextRenderable.setString("Energy: " + energy.intValue() + "%");};
+
+        return updateEnergyUi;
+    }
+
+    private void createAvatar(ImageReader imageReader,
+                              UserInputListener inputListener){
+        float x = windowController.getWindowDimensions().x() / 2; //half screen width.
+        float groundY = terrain.groundHeightAt(x); //the ground height at point x
+
+        Vector2 placement = new Vector2(x, groundY - Avatar.DIMENSIONS.y()
+        );
+
+        Avatar avatar = new Avatar(
+                placement,
+                inputListener,
+                imageReader,
+                updateEnergyUi,
+                this::removeObjectTemp
+        );
+
+        gameObjects().addGameObject(avatar, Layer.DEFAULT);
+
+        // Setup Camera to follow the avatar
+        Vector2 vec= new Vector2((int)windowController.getWindowDimensions().x()-placement.x(),
+                (int)(windowController.getWindowDimensions().y()-placement.y()));
+
+        setCamera(new Camera(avatar, Vector2.ZERO, windowController.getWindowDimensions(),
+                windowController.getWindowDimensions()));
+    }
+
+    private void crateAnchor(){
+        this.taskAnchor = new GameObject(Vector2.ZERO, Vector2.ZERO, null);
+        this.gameObjects().addGameObject(taskAnchor, Layer.BACKGROUND);
+    }
+
+    // Helper method to remove objects that are out of the active game range to save memory.
+    private void removeOldObjects(float minX, float maxX) {
+        List<GameObject> toRemove = new ArrayList<>();
+        for (GameObject obj : gameObjects()) {
+            String tag = obj.getTag();
+            if (tag == null) continue;
+            if (tag.equals("ground") || tag.equals("trunk") || tag.equals("leaf") || tag.equals("fruit")) {
+                float objX = obj.getTopLeftCorner().x();
+                if (objX >= minX && objX <= maxX) {
+                    toRemove.add(obj);
+                }
+            }
+        }
+
+        for (GameObject obj : toRemove) {
+            String tag = obj.getTag();
+            if (tag == null) continue;
+
+            if (tag.equals("fruit")) {
+                gameObjects().removeGameObject(obj, Layer.DEFAULT);
+            } else if (tag.equals("leaf")) {
+                gameObjects().removeGameObject(obj, Layer.STATIC_OBJECTS + 1);
+            } else {
+                // ground / trunk
+                gameObjects().removeGameObject(obj, Layer.STATIC_OBJECTS);
+            }
+        }
+    }
+
 
     /**
      * The main entry point of the application.
