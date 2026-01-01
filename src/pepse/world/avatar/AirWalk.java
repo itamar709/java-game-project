@@ -33,13 +33,7 @@ public class AirWalk implements State{
     public void onEnter() {
         avatar.renderer().setRenderable(animation);
     }
-
-    /**
-     * Actions to perform when exiting the AirWalk state.
-     * Currently, no specific cleanup is required.
-     */
-    @Override
-    public void onExit() {}
+    
 
     /**
      * Updates the logic for the AirWalk state every frame.

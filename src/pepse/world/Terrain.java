@@ -16,15 +16,15 @@ import java.util.List;
  */
 public class Terrain {
     private static final Color BASE_GROUND_COLOR = new Color(212, 123,74);
-    public static final int TERRAIN_DEPTH= 20;
+    private static final int TERRAIN_DEPTH= 20;
     private static float groundHeightAt0;
 
     // Parameters for the sine wave terrain generation
     private static final float TERRAIN_AMPLITUDE = 80f;
     private static final float TERRAIN_FREQUENCY = 0.005f;
 
-    Vector2 windowDimensions;
-    int seed;
+    private Vector2 windowDimensions;
+    private int seed;
 
     /**
      * Initializes the Terrain generator.

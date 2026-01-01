@@ -16,12 +16,7 @@ public interface State {
      */
     void onEnter();
 
-    /**
-     * Actions to perform when exiting this state.
-     * This method is called once before transitioning to a new state. It is used for
-     * cleanup or resetting flags required for the next time this state is entered.
-     */
-    void onExit();
+
 
     /**
      * Updates the logic associated with this state.

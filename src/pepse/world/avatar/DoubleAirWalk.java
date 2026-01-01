@@ -33,12 +33,6 @@ public class DoubleAirWalk implements State{
         avatar.renderer().setRenderable(animation);
     }
 
-    /**
-     * Actions to perform when exiting the DoubleAirWalk state.
-     * No specific cleanup is required for this state.
-     */
-    @Override
-    public void onExit() {}
 
     /**
      * Updates the logic for the DoubleAirWalk state every frame.

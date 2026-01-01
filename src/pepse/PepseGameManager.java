@@ -49,7 +49,7 @@ public class PepseGameManager extends GameManager {
     private float leftX;
     private float rightX;
 
-    public Consumer<Float> updateEnergyUi;
+    private Consumer<Float> updateEnergyUi;
 
     /**
      * Initializes the game resources, objects, and state.
@@ -58,8 +58,10 @@ public class PepseGameManager extends GameManager {
      *
      * @param imageReader      Contains a single method: readImage, which reads an image from disk.
      * @param soundReader      Contains a single method: readSound, which reads a wav file from disk.
-     * @param inputListener    Contains a single method: isKeyPressed, which returns whether a given key is currently pressed by the user or not.
-     * @param windowController Contains an array of helpful, self-explanatory methods to control the window size.
+     * @param inputListener    Contains a single method: isKeyPressed, which returns whether a given key
+     *                         is currently pressed by the user or not.
+     * @param windowController Contains an array of helpful, self-explanatory methods to control the window
+     *                        size.
      */
     @Override
     public void initializeGame(ImageReader imageReader, SoundReader soundReader,
@@ -83,7 +85,11 @@ public class PepseGameManager extends GameManager {
         float minX = -buffer;
         float maxX = windowWidth + buffer;
 
+
+        //create sky, sun, grown, day and night.
         createEnvironment();
+
+        //create energy UI
         this.updateEnergyUi= createEnergyUi();
 
         // Initialize the initial world chunks
@@ -97,18 +103,6 @@ public class PepseGameManager extends GameManager {
 
         crateAnchor();
 
-        // Debug/Test Object (Red Block)//////////////////////////////////////////////////////////
-        Vector2 testBlockPos = new Vector2(100, terrain.getSnappedGroundHeightAt(100) - Block.SIZE);
-
-        Renderable redRenderable = new RectangleRenderable(Color.RED);
-
-        GameObject testBlock = new GameObject(
-                testBlockPos,
-                new Vector2(Block.SIZE, Block.SIZE),
-                redRenderable
-        );
-
-        this.gameObjects().addGameObject(testBlock, Layer.DEFAULT);
     }
 
     /**

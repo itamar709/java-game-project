@@ -37,12 +37,6 @@ public class Run implements State{
         avatar.removeEnergy(2);
     }
 
-    /**
-     * Actions to perform when exiting the Run state.
-     * No specific cleanup is required.
-     */
-    @Override
-    public void onExit() {}
 
     /**
      * Updates the logic for the Run state every frame.

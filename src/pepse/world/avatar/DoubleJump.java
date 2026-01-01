@@ -42,12 +42,6 @@ public class DoubleJump implements State{
 
     }
 
-    /**
-     * Actions to perform when exiting the DoubleJump state.
-     * No specific cleanup is required.
-     */
-    @Override
-    public void onExit() {}
 
     /**
      * Updates the logic for the DoubleJump state every frame.

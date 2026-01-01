@@ -20,13 +20,24 @@ import java.util.function.Consumer;
  */
 public class Avatar extends GameObject {
 
-    private static final float GRAVITY = 600;
-    private final UserInputListener inputListener;
+    /**
+     * The avatar's fixed size (width, height) in world units (pixels).
+     * Used when creating the Avatar GameObject to define its collision box and rendering dimensions.
+     */
     public static final Vector2 DIMENSIONS = new Vector2(45, 75);
+    /**
+     * The avatar's horizontal movement speed (pixels per second).
+     * Positive values move the avatar to the right; moving left is typically achieved by using -VELOCITY_X.
+     */
     public static final float VELOCITY_X = 400;
-    // Implementation note: VELOCITY_Y is negative because the Y-axis is inverted (up is negative).
+    /**
+     * The avatar's initial vertical jump speed (pixels per second).
+     * Note: this value is negative because the Y-axis is inverted in the game world (up is negative).
+     */
     public static final float VELOCITY_Y = -650;
 
+    private static final float GRAVITY = 600;
+    private final UserInputListener inputListener;
     private State currentState;
     private final ImageReader imageReader;
     private final HashMap<String, AnimationRenderable> animation;
@@ -232,9 +243,9 @@ public class Avatar extends GameObject {
      * @param state The new state to transition to.
      */
     public void setState(State state) {
-        if (currentState != null) {
-            currentState.onExit();
-        }
+//        if (currentState != null) {
+//            currentState.onExit();
+//        }
 
         currentState = state;
         currentState.onEnter();

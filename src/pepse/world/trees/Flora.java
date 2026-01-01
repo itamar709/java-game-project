@@ -26,7 +26,8 @@ public class Flora {
      * Constructs a flora generator with the given terrain-height function, forbidden location, and seed.
      *
      * @param getGroundHeightAt A function that returns the ground height (y) for a given x-coordinate.
-     * @param forbiddenLocation The position used to define a horizontal region in which trees are not created.
+     * @param forbiddenLocation The position used to define a horizontal region in which
+     *                          trees are not created.
      * @param seed              A seed used to deterministically randomize tree placement.
      */
     public Flora(Function<Float, Float> getGroundHeightAt,   Vector2 forbiddenLocation, int seed) {

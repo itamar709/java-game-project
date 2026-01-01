@@ -38,14 +38,6 @@ public class Idle implements State{
 
     }
 
-    /**
-     * Actions to perform when exiting the Idle state.
-     * No specific cleanup is required.
-     */
-    @Override
-    public void onExit() {
-
-    }
 
     /**
      * Updates the logic for the Idle state every frame.

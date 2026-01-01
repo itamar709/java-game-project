@@ -41,12 +41,6 @@ public class Jump implements State{
 
     }
 
-    /**
-     * Actions to perform when exiting the Jump state.
-     * No specific cleanup is required.
-     */
-    @Override
-    public void onExit() {}
 
     /**
      * Updates the logic for the Jump state every frame.
